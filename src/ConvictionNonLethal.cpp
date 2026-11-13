@@ -87,6 +87,10 @@ constexpr DWORD SLOT_SelTick = 0x60;
 constexpr DWORD FN_SelTick = 0x00765EF0;      // int __thiscall(selector, int), ret 4
 constexpr DWORD SLOT_SelAction = 0x84;
 constexpr DWORD FN_SelAction = 0x00765FEC;    // void __thiscall(selector, int eActionType), ret 4
+constexpr DWORD SEL_Controller = 0x44;         // set by selector init (vfunc +0x5C)
+constexpr DWORD FN_GetEngine = 0x00792C63;     // UGameEngine* __cdecl()
+constexpr DWORD FN_LocalController = 0x00796F8A;  // APlayerController* __thiscall(engine)
+constexpr DWORD ENG_Flags = 0x1FC;             // bit 0x100: split screen
 
 constexpr int ACT_PressB = 7;
 constexpr int ACT_HoldB = 8;
@@ -180,6 +184,9 @@ const Sig kSigs[] = {
      "AEAIPawn::IsNonLethalTarget"},
     {FN_SelTick, "53 33 DB 43 84 1D A0 8C 42 01 56 8B F1 75 17", "UPlayerActionSelector tick"},
     {FN_SelAction, "56 57 8B 7C 24 0C 57 8B F1 E8 49 FB FF FF 8B CE", "UPlayerActionSelector::OnAction"},
+    {0x00765143, "56 57 8B 7C 24 0C 8B F1 8B CF 89 7E 44", "UPlayerActionSelector init"},
+    {FN_GetEngine, "83 3D 78 21 3A 01 00 75 09 A1 70 23 3A 01", "GetEngine"},
+    {FN_LocalController, "8B 81 9C 01 00 00 56 33 F6 3B C6 75", "GetLocalController"},
     {0x0075BC09, "FF 90 30 07 00 00 85 C0 74 04 6A 02 EB 01 55 6A 57", "StealthKill: HitType = NonLethal"},
     {0x00703F3C, "FF 90 30 07 00 00 85 C0", "DFA: non-lethal test"},
     {0x007566E1, "FF 90 30 07 00 00 85 C0", "PrepareAttack: non-lethal test"},
@@ -586,6 +593,14 @@ ULONGLONG g_injectTick = 0;
 BYTE* g_injectSel = nullptr;  // the selector that got the PressB (gets the ReleaseB too)
 bool g_tickSeen = false;
 
+// Split screen (ConvictionSplitscreen): two selectors tick offline. The key belongs to player 1 only.
+bool OtherSplitPlayer(BYTE* sel) {
+    BYTE* eng = reinterpret_cast<BYTE* (__cdecl*)()>(FN_GetEngine)();
+    if (!eng || !(U32(eng, ENG_Flags) & 0x100)) return false;
+    DWORD pc = reinterpret_cast<DWORD(__fastcall*)(BYTE*, void*)>(FN_LocalController)(eng, nullptr);
+    return pc && U32(sel, SEL_Controller) != pc;
+}
+
 int __fastcall Hook_SelTick(BYTE* sel, void* edx, int arg) {
     if (!g_tickSeen) {
         g_tickSeen = true;
@@ -601,7 +616,7 @@ int __fastcall Hook_SelTick(BYTE* sel, void* edx, int arg) {
         } else if (g_injectStage == 1 && sel == g_injectSel && now - g_injectTick >= 60) {
             g_injectStage = 0;
             reinterpret_cast<SelActionFn>(FN_SelAction)(sel, edx, ACT_ReleaseB);
-        } else if (g_injectStage == 0 && InterlockedExchange(&g_pressPending, 0)) {
+        } else if (g_injectStage == 0 && g_pressPending && !OtherSplitPlayer(sel) && InterlockedExchange(&g_pressPending, 0)) {
             if (g_cfg.logActions) Log("Knockout key: sending melee press");
             reinterpret_cast<SelActionFn>(FN_SelAction)(sel, edx, ACT_PressB);
             g_injectStage = 1;

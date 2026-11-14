@@ -654,8 +654,13 @@ bool IsKnockoutVictim(BYTE* victim, int type) {
 }
 
 int g_noiseLogged = 0;
+DWORD g_noiseNext[_countof(kNoiseSites)];  // per site: the game's broadcast, or another mod's hook
 
 void __cdecl Hook_Broadcast(int* ev, int a, int b, int c) {
+    DWORD site = reinterpret_cast<DWORD>(_ReturnAddress()) - 5;
+    DWORD next = FN_Broadcast;
+    for (size_t i = 0; i < _countof(kNoiseSites); ++i)
+        if (kNoiseSites[i].call == site) next = g_noiseNext[i];
     float saved[kSoldierClasses];
     float* rows[kSoldierClasses] = {};
     bool scaled = false;
@@ -686,7 +691,7 @@ void __cdecl Hook_Broadcast(int* ev, int a, int b, int c) {
         }
     } __except (EXCEPTION_EXECUTE_HANDLER) {
     }
-    reinterpret_cast<BroadcastFn>(FN_Broadcast)(ev, a, b, c);
+    reinterpret_cast<BroadcastFn>(next)(ev, a, b, c);
     if (scaled) {
         __try {
             for (int cls = 0; cls < kSoldierClasses; ++cls)
@@ -923,11 +928,19 @@ void InstallNoise() {
             return;
         }
     }
-    for (const NoiseSite& n : kNoiseSites) {
-        if (CallTarget(n.call) != FN_Broadcast) {
-            Log("Noise site %08lX (%s) is not a broadcast call; KnockoutNoise disabled", n.call, n.what);
+    // The game's broadcast, or a hook in another module (ConvictionSoundMask), which is chained.
+    for (size_t i = 0; i < _countof(kNoiseSites); ++i) {
+        DWORD cur = CallTarget(kNoiseSites[i].call);
+        HMODULE owner = nullptr;
+        if (cur != FN_Broadcast)
+            GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                               reinterpret_cast<LPCSTR>(cur), &owner);
+        if (cur != FN_Broadcast && (!owner || owner == GetModuleHandleA(nullptr))) {
+            Log("Noise site %08lX (%s) is not a broadcast call; KnockoutNoise disabled", kNoiseSites[i].call,
+                kNoiseSites[i].what);
             return;
         }
+        g_noiseNext[i] = cur;
     }
     int done = 0;
     for (const NoiseSite& n : kNoiseSites)

@@ -43,6 +43,8 @@
 // ([0x142DFC4] != 0) Key and Toggle modes do nothing (takedowns kill as usual) and the key's melee press is
 // never sent. Mode=Always works there: it depends on the INI only (Conviction.Sync gives the guest the
 // host's). The knockout lists age by the level's TimeSeconds, which both PCs share, not by the PC clock.
+// Split screen (offline): Key and Toggle are player 1's. A takedown counts when player 1 is the attacker
+// (the killer at death; for the takedown code's own calls, the player nearer the victim).
 //
 // Every address is checked against its expected bytes first; on any mismatch nothing is patched.
 
@@ -91,6 +93,10 @@ constexpr DWORD SEL_Controller = 0x44;         // set by selector init (vfunc +0
 constexpr DWORD FN_GetEngine = 0x00792C63;     // UGameEngine* __cdecl()
 constexpr DWORD FN_LocalController = 0x00796F8A;  // APlayerController* __thiscall(engine)
 constexpr DWORD ENG_Flags = 0x1FC;             // bit 0x100: split screen
+constexpr DWORD ENG_Viewport2 = 0x210;         // split screen: player 2's viewport (+0x30 its controller)
+constexpr DWORD VP_Controller = 0x30;
+constexpr DWORD PC_Pawn = 0x388;
+constexpr DWORD ACTOR_Location = 0x94;
 
 constexpr int ACT_PressB = 7;
 constexpr int ACT_HoldB = 8;
@@ -362,7 +368,8 @@ DWORD WINAPI InputThread(LPVOID) {
 // selector hook; the knockout key's own press is sent past it) cancels the knockout until the next
 // knockout-key press, so the kill button always kills and uses the lethal clips.
 // In a networked session only Always counts: the key and the toggle exist on this PC only, and the other
-// PC must decide every takedown the same way.
+// PC must decide every takedown the same way. In split screen Key and Toggle are player 1's only
+// (ArmedBy / ArmedNear).
 bool Armed() {
     if (g_cfg.mode == Mode::Always) return true;
     if (Networked()) return false;
@@ -375,32 +382,91 @@ bool Armed() {
     }
 }
 
+inline DWORD& U32(BYTE* p, DWORD off) { return *reinterpret_cast<DWORD*>(p + off); }
+inline BYTE* PTR(BYTE* p, DWORD off) { return reinterpret_cast<BYTE*>(U32(p, off)); }
+
+// Split screen (offline, two players): player 1's and player 2's pawns. False when not split.
+bool SplitPawns(BYTE** p1, BYTE** p2) {
+    *p1 = *p2 = nullptr;
+    BYTE* eng = reinterpret_cast<BYTE* (__cdecl*)()>(FN_GetEngine)();
+    if (!eng || !(U32(eng, ENG_Flags) & 0x100)) return false;
+    BYTE* pc1 = reinterpret_cast<BYTE*(__fastcall*)(BYTE*, void*)>(FN_LocalController)(eng, nullptr);
+    BYTE* vp2 = PTR(eng, ENG_Viewport2);
+    BYTE* pc2 = vp2 ? PTR(vp2, VP_Controller) : nullptr;
+    if (pc1) *p1 = PTR(pc1, PC_Pawn);
+    if (pc2 && pc2 != pc1) *p2 = PTR(pc2, PC_Pawn);
+    return true;
+}
+
+float Dist2(BYTE* a, BYTE* b) {
+    const float* p = reinterpret_cast<const float*>(a + ACTOR_Location);
+    const float* q = reinterpret_cast<const float*>(b + ACTOR_Location);
+    float dx = p[0] - q[0], dy = p[1] - q[1], dz = p[2] - q[2];
+    return dx * dx + dy * dy + dz * dz;
+}
+
+// Armed for a takedown by this player pawn: in split screen Key / Toggle count for player 1 only.
+bool ArmedBy(BYTE* attacker) {
+    if (!Armed()) return false;
+    if (g_cfg.mode == Mode::Always) return true;
+    __try {
+        BYTE *p1, *p2;
+        if (!SplitPawns(&p1, &p2) || !p2) return true;
+        return attacker && attacker == p1;
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        return true;
+    }
+}
+
+// The takedown code's call doesn't name the attacker: in split screen it is the player nearer the victim.
+bool ArmedNear(BYTE* victim) {
+    if (!Armed()) return false;
+    if (g_cfg.mode == Mode::Always) return true;
+    __try {
+        BYTE *p1, *p2;
+        if (!SplitPawns(&p1, &p2) || !p2) return true;
+        return p1 && victim && Dist2(p1, victim) <= Dist2(p2, victim);
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        return true;
+    }
+}
+
 // ---------------------------------------------------------------------------------------------
 // Knockout targets: pawns the takedown code committed to with the knockout flag on.
 // Only touched from the game thread.
 // ---------------------------------------------------------------------------------------------
 // Ages are in level seconds (LevelInfo TimeSeconds: the same on both co-op PCs, restarts with each map).
+// The lists are keyed by pawn pointer, so they are emptied on a map load or when the level time goes back.
 using GetAIManagerFn = BYTE*(__cdecl*)();
 bool g_levelTimeOk = false;
-
-float Now() {
-    if (g_levelTimeOk) {
-        __try {
-            BYTE* aim = reinterpret_cast<GetAIManagerFn>(FN_GetAIManager)();
-            BYTE* li = aim ? *reinterpret_cast<BYTE**>(aim + AIM_LevelInfo) : nullptr;
-            if (li) return *reinterpret_cast<float*>(li + LI_TimeSeconds);
-        } __except (EXCEPTION_EXECUTE_HANDLER) {
-        }
-    }
-    return (float)(GetTickCount64() / 1000ull % 1000000ull);  // no level, or the accessor didn't check out
-}
 
 struct KoEntry {
     BYTE* pawn;
     float time;
 };
 KoEntry g_ko[16];
+KoEntry g_silent[32];  // pawns that went down unconscious (NoDeathRattle)
 constexpr float KO_TTL = 15.0f;
+scc::LevelWatch g_koWatch;
+
+float Now() {
+    if (g_levelTimeOk) {
+        __try {
+            BYTE* aim = reinterpret_cast<GetAIManagerFn>(FN_GetAIManager)();
+            BYTE* li = aim ? *reinterpret_cast<BYTE**>(aim + AIM_LevelInfo) : nullptr;
+            if (li) {
+                float t = *reinterpret_cast<float*>(li + LI_TimeSeconds);
+                if (g_koWatch.Changed(li, t)) {
+                    memset(g_ko, 0, sizeof(g_ko));
+                    memset(g_silent, 0, sizeof(g_silent));
+                }
+                return t;
+            }
+        } __except (EXCEPTION_EXECUTE_HANDLER) {
+        }
+    }
+    return (float)(GetTickCount64() / 1000ull % 1000000ull);  // no level, or the accessor didn't check out
+}
 
 // An entry with a later time than now (from an earlier map) is stale too.
 bool Live(const KoEntry& e, float now, float ttl) {
@@ -446,8 +512,6 @@ bool TakeKo(BYTE* pawn) {
     return false;
 }
 
-// Pawns that went down unconscious (NoDeathRattle). Game thread only.
-KoEntry g_silent[32];
 constexpr float SILENT_TTL = 20.0f;
 
 void RememberSilent(BYTE* pawn) {
@@ -484,8 +548,6 @@ using IsNonLethalFn = int(__fastcall*)(BYTE* pawn, void*);
 using SelTickFn = int(__fastcall*)(BYTE* sel, void*, int arg);
 using SelActionFn = void(__fastcall*)(BYTE* sel, void*, int action);
 
-inline DWORD& U32(BYTE* p, DWORD off) { return *reinterpret_cast<DWORD*>(p + off); }
-
 bool IsPlayerPawn(BYTE* a) {
     __try {
         return a && (U32(a, ACTOR_Flags64) & ACTOR_PlayerBit) != 0;
@@ -506,7 +568,7 @@ int IsNonLethal(BYTE* pawn, void* edx, DWORD ret, bool citizen) {
     if (r) return r;  // the game's own knockout targets (Police class, forced friendly)
     const CallSite* site = FindSite(ret);
     if (!site) return 0;
-    if ((citizen && !g_cfg.civilians) || !Armed()) {
+    if ((citizen && !g_cfg.civilians) || !ArmedNear(pawn)) {
         // A lethal takedown: forget an earlier, unfinished knockout of the same guard.
         if (site->kind == Site::Commit && TakeKo(pawn) && g_cfg.logActions)
             Log("%s on %p: lethal (earlier knockout cancelled)", site->what, pawn);
@@ -538,7 +600,7 @@ void Decide(BYTE* pawn, BYTE* killer, int damageType, bool citizen) {
     const char* why = nullptr;
     if (byPlayer && melee && (!citizen || g_cfg.civilians)) {
         if (listed) why = "KNOCKED OUT (knockout takedown)";
-        else if (g_cfg.otherTakedowns && Armed()) why = "KNOCKED OUT (knockout key, takedown without a knockout animation)";
+        else if (g_cfg.otherTakedowns && ArmedBy(killer)) why = "KNOCKED OUT (knockout key, takedown without a knockout animation)";
     }
     if (why && !already) U32(pawn, PAWN_Bools6A0) |= BIT_DieUnconscious;
     if (why || already || (friendly && melee)) RememberSilent(pawn);
@@ -568,10 +630,21 @@ void __fastcall Hook_CitizenOnKilled(BYTE* pawn, void* edx, BYTE* killer, int da
     reinterpret_cast<OnKilledFn>(FN_AIOnKilled)(pawn, edx, killer, damageType, b, x);
 }
 
+bool OtherSplitPlayer(BYTE* sel);
+
 // Selector +0x84: button actions. Logged for the melee button only.
 // In a networked session this also sees the other player's (synced) presses; Key mode is off there anyway.
+// In split screen only player 1's melee press cancels the knockout (the key is player 1's).
 void __fastcall Hook_SelAction(BYTE* sel, void* edx, int action) {
-    if (action == ACT_PressB && g_cfg.mode == Mode::Key && !Networked()) {
+    bool other = false;
+    if (action == ACT_PressB) {
+        __try {
+            other = OtherSplitPlayer(sel);
+        } __except (EXCEPTION_EXECUTE_HANDLER) {
+            other = false;
+        }
+    }
+    if (action == ACT_PressB && g_cfg.mode == Mode::Key && !Networked() && !other) {
         LONG seq = g_pressSeq;
         bool wasArmed = Armed();
         InterlockedExchange(&g_cancelSeq, seq);
@@ -650,17 +723,15 @@ bool IsKnockoutVictim(BYTE* victim, int type) {
     if (IsKoListed(victim)) return true;                                   // committed knockout takedown
     if (U32(victim, PAWN_Bools6A0) & BIT_DieUnconscious) return true;      // already knocked out (body fall)
     if (reinterpret_cast<IsNonLethalFn>(FN_IsNonLethal)(victim, nullptr)) return true;  // game's own (Police)
-    return type == EV_Grab && Armed();  // the knockout key started this takedown (the grab can come first)
+    return type == EV_Grab && ArmedNear(victim);  // the knockout key started this takedown (the grab can come first)
 }
 
 int g_noiseLogged = 0;
-DWORD g_noiseNext[_countof(kNoiseSites)];  // per site: the game's broadcast, or another mod's hook
+void* g_noiseNext[_countof(kNoiseSites)];  // per site: the game's broadcast, or a hook another mod put there
 
-void __cdecl Hook_Broadcast(int* ev, int a, int b, int c) {
-    DWORD site = reinterpret_cast<DWORD>(_ReturnAddress()) - 5;
-    DWORD next = FN_Broadcast;
-    for (size_t i = 0; i < _countof(kNoiseSites); ++i)
-        if (kNoiseSites[i].call == site) next = g_noiseNext[i];
+// Site i's hook (each site has its own thunk below, so the chain never depends on return addresses).
+__declspec(noinline) void Broadcast(int i, int* ev, int a, int b, int c) {
+    void* next = g_noiseNext[i] ? g_noiseNext[i] : reinterpret_cast<void*>(FN_Broadcast);
     float saved[kSoldierClasses];
     float* rows[kSoldierClasses] = {};
     bool scaled = false;
@@ -700,6 +771,15 @@ void __cdecl Hook_Broadcast(int* ev, int a, int b, int c) {
         }
     }
 }
+
+template <int I>
+void __cdecl Hook_BroadcastAt(int* ev, int a, int b, int c) {
+    Broadcast(I, ev, a, b, c);
+}
+const BroadcastFn kNoiseHooks[] = {&Hook_BroadcastAt<0>, &Hook_BroadcastAt<1>, &Hook_BroadcastAt<2>,
+                                   &Hook_BroadcastAt<3>, &Hook_BroadcastAt<4>, &Hook_BroadcastAt<5>,
+                                   &Hook_BroadcastAt<6>};
+static_assert(_countof(kNoiseHooks) == _countof(kNoiseSites), "one hook per noise site");
 
 // ---------------------------------------------------------------------------------------------
 // NoDeathRattle: the dying voice line (ONO_DIE, ONO_DIE_ST, ONO_LBRE) is refused for guards and civilians
@@ -884,6 +964,7 @@ struct Patch {
 };
 
 bool PatchSlot(const Patch& p) {
+    scc::PatchLock lock;
     auto slot = reinterpret_cast<DWORD*>(p.vt + p.slot);
     DWORD old;
     if (!VirtualProtect(slot, 4, PAGE_READWRITE, &old)) return false;
@@ -902,19 +983,6 @@ bool WriteCode(DWORD va, const BYTE* bytes, size_t n) {
     return true;
 }
 
-DWORD CallTarget(DWORD site) {
-    auto p = reinterpret_cast<const BYTE*>(site);
-    if (p[0] != 0xE8) return 0;
-    return site + 5 + *reinterpret_cast<const DWORD*>(p + 1);
-}
-
-bool PatchCall(DWORD site, const void* target) {
-    BYTE b[5] = {0xE8};
-    DWORD rel = reinterpret_cast<DWORD>(target) - (site + 5);
-    memcpy(b + 1, &rel, 4);
-    return WriteCode(site, b, 5);
-}
-
 // Knockout noise: redirect the takedown sound senders. Optional; failure only disables this part.
 // Tried once, when KnockoutNoise != 100 (at start-up or on a ConvictionReload); the hook reads the setting.
 bool g_noiseTried = false;
@@ -928,25 +996,21 @@ void InstallNoise() {
             return;
         }
     }
-    // The game's broadcast, or a hook in another module, which is chained.
+    // Each site calls the game's broadcast or a hook another mod put there; ChainCall5 keeps it in the chain.
+    int done = 0, chained = 0;
     for (size_t i = 0; i < _countof(kNoiseSites); ++i) {
-        DWORD cur = CallTarget(kNoiseSites[i].call);
-        HMODULE owner = nullptr;
-        if (cur != FN_Broadcast)
-            GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
-                               reinterpret_cast<LPCSTR>(cur), &owner);
-        if (cur != FN_Broadcast && (!owner || owner == GetModuleHandleA(nullptr))) {
-            Log("Noise site %08lX (%s) is not a broadcast call; KnockoutNoise disabled", kNoiseSites[i].call,
-                kNoiseSites[i].what);
-            return;
+        void* next = nullptr;
+        int r = scc::ChainCall5(kNoiseSites[i].call, FN_Broadcast, reinterpret_cast<void*>(kNoiseHooks[i]), &next);
+        if (r <= 0) {
+            Log("Noise site %08lX (%s) is not a broadcast call; left alone", kNoiseSites[i].call, kNoiseSites[i].what);
+            continue;
         }
-        g_noiseNext[i] = cur;
+        if (r == 1) g_noiseNext[i] = next;
+        ++done;
+        if (g_noiseNext[i] != reinterpret_cast<void*>(FN_Broadcast)) ++chained;
     }
-    int done = 0;
-    for (const NoiseSite& n : kNoiseSites)
-        if (PatchCall(n.call, reinterpret_cast<const void*>(&Hook_Broadcast))) ++done;
-    Log("KnockoutNoise=%d%%: %d of %d takedown sound senders hooked", g_cfg.knockoutNoise, done,
-        (int)_countof(kNoiseSites));
+    Log("KnockoutNoise=%d%%: %d of %d takedown sound senders hooked (%d after a hook another mod put there)",
+        g_cfg.knockoutNoise, done, (int)_countof(kNoiseSites), chained);
 }
 
 // NoDeathRattle: chain bark manager +0x5C (the game's Request, or another mod's hook in front of it).
@@ -962,7 +1026,9 @@ void InstallRattle() {
             return;
         }
     }
+    scc::PatchLock lock;  // read and write of the slot as one step against other mods doing the same
     DWORD cur = *reinterpret_cast<DWORD*>(VT_BarkManager + SLOT_BarkRequest);
+    if (cur == reinterpret_cast<DWORD>(&Hook_BarkRequest)) return;
     HMODULE owner = nullptr;
     GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
                        reinterpret_cast<LPCSTR>(cur), &owner);
@@ -1079,6 +1145,7 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
         return TRUE;
     }
     g_installed = true;
+    scc::InstallLevelGen();
     g_levelTimeOk = CheckBytes(kNoiseSigs[1].va, kNoiseSigs[1].hex);
     if (!g_levelTimeOk) Log("AIManager accessor not found; knockout lists age by the PC clock");
     Log("Hooks installed");
@@ -1096,8 +1163,17 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
 extern "C" __declspec(dllexport) int __cdecl ConvictionReload() {
     if (!g_dir[0]) return 1;  // not loaded into the game
     bool log = g_cfg.log;
+    Mode oldMode = g_cfg.mode;
     LoadConfig();
     g_cfg.log = log;
+    if (g_cfg.mode != oldMode) {
+        // A new mode starts clean: no toggle left on, no key press still arming a takedown.
+        InterlockedExchange(&g_toggled, 0);
+        InterlockedExchange(&g_pressPending, 0);
+        InterlockedExchange(&g_pressSeq, 0);
+        InterlockedExchange(&g_cancelSeq, 0);
+        InterlockedExchange(&g_lastPress, 0);
+    }
     // The hook that reads it only runs while the game reads MoveMgr.bin; keep the start-up value.
     g_cfg.segregate = g_segregateAtStart;
     LogSettings("Settings reloaded (Conviction.Sync)");

@@ -36,7 +36,7 @@
 //     0x7C722F) so knockouts only use knockout clips. The Lethal group holds kill clips only.
 //   * NoDeathRattle: the dying voice line is a bark (ONO_DIE / ONO_DIE_ST) requested through bark manager
 //     +0x5C when the dying behavior starts. The mod refuses it (like the game's own refusal) for pawns that
-//     went down unconscious, chaining whatever the slot holds (ConvictionNoDebrief hooks it first).
+//     went down unconscious, chaining whatever the slot holds.
 //
 // Co-op: both PCs run the whole simulation (lockstep), so every knockout decision must come out the same
 // on both. The knockout key and the Toggle state exist on one PC only, so in a networked session
@@ -593,7 +593,7 @@ ULONGLONG g_injectTick = 0;
 BYTE* g_injectSel = nullptr;  // the selector that got the PressB (gets the ReleaseB too)
 bool g_tickSeen = false;
 
-// Split screen (ConvictionSplitscreen): two selectors tick offline. The key belongs to player 1 only.
+// Split screen: two selectors tick offline. The key belongs to player 1 only.
 bool OtherSplitPlayer(BYTE* sel) {
     BYTE* eng = reinterpret_cast<BYTE* (__cdecl*)()>(FN_GetEngine)();
     if (!eng || !(U32(eng, ENG_Flags) & 0x100)) return false;
@@ -705,7 +705,7 @@ void __cdecl Hook_Broadcast(int* ev, int a, int b, int c) {
 // NoDeathRattle: the dying voice line (ONO_DIE, ONO_DIE_ST, ONO_LBRE) is refused for guards and civilians
 // that went down unconscious. It is requested at death by the dying behaviors (0x4C2717 from 0x60862C /
 // 0x68FE82, UB_*_Default +0x78 0x68FF8A) through bark manager +0x5C. The mod chains whatever that slot
-// holds (ConvictionNoDebrief's bark filter loads first and replaces it too).
+// holds.
 // ---------------------------------------------------------------------------------------------
 struct FStr {
     void* data;
@@ -928,7 +928,7 @@ void InstallNoise() {
             return;
         }
     }
-    // The game's broadcast, or a hook in another module (ConvictionSoundMask), which is chained.
+    // The game's broadcast, or a hook in another module, which is chained.
     for (size_t i = 0; i < _countof(kNoiseSites); ++i) {
         DWORD cur = CallTarget(kNoiseSites[i].call);
         HMODULE owner = nullptr;

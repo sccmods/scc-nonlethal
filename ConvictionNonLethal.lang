@@ -13,7 +13,6 @@ da=KNOCKOUTS
 ru=ОГЛУШЕНИЕ
 uk=ОГЛУШЕННЯ
 zh=击晕
-ar=إفقاد الوعي
 
 en=Knock guards out instead of killing them.
 fr=Assommez les gardes au lieu de les tuer.
@@ -27,7 +26,6 @@ da=Slå vagter bevidstløse i stedet for at dræbe dem.
 ru=Оглушайте охранников вместо убийства.
 uk=Оглушуйте охоронців, а не вбивайте.
 zh=击晕守卫，而不是杀死他们。
-ar=أفقد الحراس وعيهم بدل قتلهم.
 
 en=MODE
 fr=MODE
@@ -41,7 +39,6 @@ da=TILSTAND
 ru=РЕЖИМ
 uk=РЕЖИМ
 zh=模式
-ar=الوضع
 
 en=HOLD KEY
 fr=TOUCHE MAINTENUE
@@ -55,7 +52,6 @@ da=HOLD TAST
 ru=УДЕРЖАНИЕ
 uk=УТРИМАННЯ
 zh=按住键
-ar=ضغط مستمر
 
 en=TOGGLE KEY
 fr=TOUCHE BASCULE
@@ -69,7 +65,6 @@ da=SKIFTETAST
 ru=ПЕРЕКЛЮЧЕНИЕ
 uk=ПЕРЕМИКАННЯ
 zh=切换键
-ar=مفتاح تبديل
 
 en=ALWAYS
 fr=TOUJOURS
@@ -83,7 +78,6 @@ da=ALTID
 ru=ВСЕГДА
 uk=ЗАВЖДИ
 zh=始终
-ar=دائما
 
 en=HOLD KEY: press the key to knock out. TOGGLE: key switches it. ALWAYS: never kill. Co-op: only ALWAYS.
 fr=TOUCHE MAINTENUE : appuyez sur la touche pour assommer. BASCULE : la touche active ou coupe le mode. TOUJOURS : ne jamais tuer. Coop : TOUJOURS uniquement.
@@ -97,7 +91,6 @@ da=HOLD TAST: tryk på tasten for at slå bevidstløs. SKIFTETAST: tasten slår 
 ru=УДЕРЖАНИЕ: нажмите клавишу, чтобы оглушить. ПЕРЕКЛЮЧЕНИЕ: клавиша включает и выключает режим. ВСЕГДА: без убийств. В кооперативе только ВСЕГДА.
 uk=УТРИМАННЯ: натисніть клавішу, щоб оглушити. ПЕРЕМИКАННЯ: клавіша вмикає й вимикає режим. ЗАВЖДИ: без убивств. У кооперативі лише ЗАВЖДИ.
 zh=按住键：按下按键即可击晕。切换：按键开关此功能。始终：永不击杀。合作：仅限“始终”。
-ar=ضغط مستمر: اضغط المفتاح لإفقاد الوعي. مفتاح تبديل: المفتاح يشغله ويوقفه. دائما: لا قتل أبدا. في التعاوني: دائما فقط.
 
 en=KNOCKOUT KEY
 fr=TOUCHE ASSOMMER
@@ -111,7 +104,6 @@ da=KNOCKOUT-TAST
 ru=КЛАВИША ОГЛУШЕНИЯ
 uk=КЛАВІША ОГЛУШЕННЯ
 zh=击晕键
-ar=مفتاح إفقاد الوعي
 
 en=Press near a guard to knock him out instead of killing.
 fr=Appuyez près d'un garde pour l'assommer au lieu de le tuer.
@@ -125,7 +117,6 @@ da=Tryk nær en vagt for at slå ham bevidstløs i stedet for at dræbe.
 ru=Нажмите рядом с охранником, чтобы оглушить, а не убить его.
 uk=Натисніть біля охоронця, щоб оглушити, а не вбити.
 zh=靠近守卫时按下，将其击晕而非杀死。
-ar=اضغط قرب حارس لإفقاده الوعي بدل قتله.
 
 en=GAMEPAD BUTTON
 fr=BOUTON MANETTE
@@ -139,7 +130,6 @@ da=CONTROLLERKNAP
 ru=КНОПКА ГЕЙМПАДА
 uk=КНОПКА ГЕЙМПАДА
 zh=手柄按键
-ar=زر ذراع التحكم
 
 en=NONE
 fr=AUCUN
@@ -153,7 +143,6 @@ da=INGEN
 ru=НЕТ
 uk=НЕМАЄ
 zh=无
-ar=بلا
 
 en=A
 fr=A
@@ -167,7 +156,6 @@ da=A
 ru=A
 uk=A
 zh=A
-ar=A
 
 en=B
 fr=B
@@ -181,7 +169,6 @@ da=B
 ru=B
 uk=B
 zh=B
-ar=B
 
 en=X
 fr=X
@@ -195,7 +182,6 @@ da=X
 ru=X
 uk=X
 zh=X
-ar=X
 
 en=Y
 fr=Y
@@ -209,7 +195,6 @@ da=Y
 ru=Y
 uk=Y
 zh=Y
-ar=Y
 
 en=LB
 fr=LB
@@ -223,7 +208,6 @@ da=LB
 ru=LB
 uk=LB
 zh=LB
-ar=LB
 
 en=RB
 fr=RB
@@ -237,7 +221,6 @@ da=RB
 ru=RB
 uk=RB
 zh=RB
-ar=RB
 
 en=LEFT STICK CLICK
 fr=CLIC STICK GAUCHE
@@ -251,7 +234,6 @@ da=TRYK PÅ VENSTRE STIK
 ru=НАЖАТИЕ ЛЕВОГО СТИКА
 uk=НАТИСКАННЯ ЛІВОГО СТІКА
 zh=按下左摇杆
-ar=ضغط العصا اليسرى
 
 en=RIGHT STICK CLICK
 fr=CLIC STICK DROIT
@@ -265,7 +247,6 @@ da=TRYK PÅ HØJRE STIK
 ru=НАЖАТИЕ ПРАВОГО СТИКА
 uk=НАТИСКАННЯ ПРАВОГО СТІКА
 zh=按下右摇杆
-ar=ضغط العصا اليمنى
 
 en=BACK
 fr=BACK
@@ -279,7 +260,6 @@ da=BACK
 ru=BACK
 uk=BACK
 zh=BACK
-ar=BACK
 
 en=START
 fr=START
@@ -293,7 +273,6 @@ da=START
 ru=START
 uk=START
 zh=START
-ar=START
 
 en=D-PAD UP
 fr=CROIX HAUT
@@ -307,7 +286,6 @@ da=D-PAD OP
 ru=КРЕСТОВИНА ВВЕРХ
 uk=ХРЕСТОВИНА ВГОРУ
 zh=十字键上
-ar=D-PAD أعلى
 
 en=D-PAD DOWN
 fr=CROIX BAS
@@ -321,7 +299,6 @@ da=D-PAD NED
 ru=КРЕСТОВИНА ВНИЗ
 uk=ХРЕСТОВИНА ВНИЗ
 zh=十字键下
-ar=D-PAD أسفل
 
 en=D-PAD LEFT
 fr=CROIX GAUCHE
@@ -335,7 +312,6 @@ da=D-PAD VENSTRE
 ru=КРЕСТОВИНА ВЛЕВО
 uk=ХРЕСТОВИНА ВЛІВО
 zh=十字键左
-ar=D-PAD يسار
 
 en=D-PAD RIGHT
 fr=CROIX DROITE
@@ -349,7 +325,6 @@ da=D-PAD HØJRE
 ru=КРЕСТОВИНА ВПРАВО
 uk=ХРЕСТОВИНА ВПРАВО
 zh=十字键右
-ar=D-PAD يمين
 
 en=Controller button that does the same.
 fr=Bouton de manette qui fait la même chose.
@@ -363,7 +338,6 @@ da=Controllerknap, der gør det samme.
 ru=Кнопка геймпада с той же функцией.
 uk=Кнопка геймпада з тією самою дією.
 zh=具有相同功能的手柄按键。
-ar=زر وحدة التحكم الذي يؤدي الوظيفة نفسها.
 
 en=KNOCKOUT WINDOW
 fr=FENÊTRE POUR ASSOMMER
@@ -377,7 +351,6 @@ da=KNOCKOUT-VINDUE
 ru=ОКНО ОГЛУШЕНИЯ
 uk=ВІКНО ОГЛУШЕННЯ
 zh=击晕时限
-ar=مهلة إفقاد الوعي
 
 en=How long after pressing the key a takedown still knocks out.
 fr=Délai après l'appui pendant lequel une neutralisation assomme encore.
@@ -391,7 +364,6 @@ da=Hvor længe efter tryk på tasten en nedkæmpning stadig slår bevidstløs.
 ru=Сколько времени после нажатия клавиши рукопашная атака еще оглушает.
 uk=Скільки часу після натискання клавіші рукопашна атака ще оглушує.
 zh=按键后多长时间内近身制服仍为击晕。
-ar=مدة بقاء الإسقاط مفقدا للوعي بعد ضغط المفتاح.
 
 en=KNOCK OUT IN OTHER TAKEDOWNS
 fr=AUTRES NEUTRALISATIONS AUSSI
@@ -405,7 +377,6 @@ da=KNOCKOUT VED ANDRE NEDKÆMPNINGER
 ru=ОГЛУШЕНИЕ В ДРУГИХ АТАКАХ
 uk=ОГЛУШЕННЯ В ІНШИХ АТАКАХ
 zh=其他制服也击晕
-ar=إفقاد الوعي في الإسقاطات الأخرى
 
 en=Ledge, door and shield takedowns knock out too.
 fr=Les neutralisations depuis un rebord, par une porte ou avec un bouclier humain assomment aussi.
@@ -419,7 +390,6 @@ da=Nedkæmpninger fra kanter, ved døre og med menneskeskjold slår også bevids
 ru=Атаки с уступа, через дверь и с живым щитом тоже оглушают.
 uk=Атаки з уступу, через двері та з живим щитом теж оглушують.
 zh=边缘、门边和人盾制服同样击晕。
-ar=إسقاطات الحافة والباب والدرع البشري تفقد الوعي أيضا.
 
 en=KNOCK OUT CIVILIANS
 fr=ASSOMMER LES CIVILS
@@ -433,7 +403,6 @@ da=SLÅ CIVILE BEVIDSTLØSE
 ru=ОГЛУШАТЬ МИРНЫХ
 uk=ОГЛУШАТИ ЦИВІЛЬНИХ
 zh=击晕平民
-ar=إفقاد المدنيين الوعي
 
 en=Civilians are knocked out too, not killed.
 fr=Les civils sont aussi assommés, pas tués.
@@ -447,7 +416,6 @@ da=Civile slås også bevidstløse i stedet for at blive dræbt.
 ru=Мирные жители тоже оглушаются, а не гибнут.
 uk=Цивільних теж оглушують, а не вбивають.
 zh=平民同样被击晕而非杀死。
-ar=يفقد المدنيون الوعي أيضا بدل قتلهم.
 
 en=KNOCKOUT NOISE
 fr=BRUIT EN ASSOMMANT
@@ -461,7 +429,6 @@ da=KNOCKOUT-STØJ
 ru=ШУМ ОГЛУШЕНИЯ
 uk=ШУМ ОГЛУШЕННЯ
 zh=击晕噪音
-ar=ضجيج إفقاد الوعي
 
 en=How far guards hear a knockout. 100 = normal.
 fr=Distance à laquelle les gardes entendent un garde se faire assommer. 100 = normal.
@@ -475,7 +442,6 @@ da=Hvor langt vagter kan høre en knockout. 100 = normal.
 ru=Как далеко охрана слышит оглушение. 100 = обычно.
 uk=Як далеко охоронці чують оглушення. 100 = типово.
 zh=守卫能听到击晕的距离。100 = 正常。
-ar=المسافة التي يسمع منها الحراس إفقاد الوعي. 100 = عادي.
 
 en=KNOCKOUT ANIMATIONS ONLY
 fr=ANIMATIONS NON LÉTALES SEULES
@@ -489,7 +455,6 @@ da=KUN KNOCKOUT-ANIMATIONER
 ru=ТОЛЬКО АНИМАЦИИ ОГЛУШЕНИЯ
 uk=ЛИШЕ АНІМАЦІЇ ОГЛУШЕННЯ
 zh=仅用击晕动画
-ar=حركات إفقاد الوعي فقط
 
 en=Knockouts never use a killing animation.
 fr=Assommer n'utilise jamais une animation de mise à mort.
@@ -503,7 +468,6 @@ da=Knockouts bruger aldrig en drabsanimation.
 ru=При оглушении никогда не используется анимация убийства.
 uk=Оглушення ніколи не використовує анімацію вбивства.
 zh=击晕时绝不使用击杀动画。
-ar=لا يستخدم إفقاد الوعي حركة قتل أبدا.
 
 en=NO DEATH GROAN
 fr=SANS RÂLE D'AGONIE
@@ -517,7 +481,6 @@ da=INTET DØDSSTØN
 ru=БЕЗ ПРЕДСМЕРТНОГО СТОНА
 uk=БЕЗ СМЕРТНОГО СТОГОНУ
 zh=无临死呻吟
-ar=بلا أنين الموت
 
 en=Knocked-out guards don't make a dying sound.
 fr=Les gardes assommés ne poussent pas de râle d'agonie.
@@ -531,7 +494,6 @@ da=Bevidstløse vagter laver ingen dødslyd.
 ru=Оглушенные охранники не издают предсмертных звуков.
 uk=Оглушені охоронці не видають передсмертних звуків.
 zh=被击晕的守卫不发出临死声音。
-ar=لا يصدر الحراس فاقدو الوعي صوت احتضار.
 
 en=TOGGLE BEEP
 fr=BIP DE BASCULE
@@ -545,7 +507,6 @@ da=SKIFTEBIP
 ru=СИГНАЛ ПЕРЕКЛЮЧЕНИЯ
 uk=СИГНАЛ ПЕРЕМИКАННЯ
 zh=切换提示音
-ar=صفير التبديل
 
 en=Beeps when TOGGLE mode switches.
 fr=Émet un bip quand le mode BASCULE change.
@@ -559,4 +520,3 @@ da=Bipper, når SKIFTETAST-tilstanden skifter.
 ru=Сигнал при смене состояния в режиме «ПЕРЕКЛЮЧЕНИЕ».
 uk=Сигнал, коли в режимі ПЕРЕМИКАННЯ змінюється стан.
 zh=“切换”模式开关时发出提示音。
-ar=يصفر عند التبديل في وضع مفتاح تبديل.

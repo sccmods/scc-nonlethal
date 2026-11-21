@@ -1,4 +1,5 @@
-// ConvictionNonLethal - Ultimate ASI Loader plugin for Splinter Cell: Conviction (PC, Conviction_game.exe 1.04).
+// ConvictionNonLethal - Ultimate ASI Loader plugin for Splinter Cell: Conviction (PC, Conviction_game.exe:
+// retail 1.04 and the Ubisoft Connect 2015 build; any other build is left alone).
 //
 // A knockout key: press it next to a guard and Sam does the game's own non-lethal takedown (the
 // Sam_H2H_PreGrabStnd*_NonLethalKill1 animations) and the guard ends up unconscious, not dead. The normal
@@ -47,6 +48,9 @@
 // (the killer at death; for the takedown code's own calls, the player nearer the victim).
 //
 // Every address is checked against its expected bytes first; on any mismatch nothing is patched.
+// The addresses in these comments are retail 1.04; the Ubisoft Connect ones are in the tables below. The
+// Ubisoft Connect Conviction.umd has the same animations/movemgr.bin (same size, the 16 ranges at the same
+// offsets with the same values), so SegregateAnimations uses one table for both.
 
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -75,23 +79,24 @@ using scc::CheckBytes;
 namespace {
 
 // ---------------------------------------------------------------------------------------------
-// Game addresses (Conviction_game.exe, image base 0x400000, no ASLR)
+// Game addresses (Conviction_game.exe, image base 0x400000, no ASLR): scc::VA(retail 1.04, Ubisoft
+// Connect 2015), 0 on any other build (Install refuses it).
 // ---------------------------------------------------------------------------------------------
-constexpr DWORD VT_AIPawn = 0x00FFDB2C;       // AEAIPawn
-constexpr DWORD VT_CitizenPawn = 0x00FFE284;  // AEAICitizenPawn
-constexpr DWORD VT_Selector = 0x010A90D4;     // UPlayerActionSelector
+const DWORD VT_AIPawn = scc::VA(0x00FFDB2C, 0x00FFDB64);       // AEAIPawn
+const DWORD VT_CitizenPawn = scc::VA(0x00FFE284, 0x00FFE2BC);  // AEAICitizenPawn
+const DWORD VT_Selector = scc::VA(0x010A90D4, 0x010A912C);     // UPlayerActionSelector
 
 constexpr DWORD SLOT_OnKilled = 0x624;
-constexpr DWORD FN_AIOnKilled = 0x004C217D;   // void __thiscall(pawn, killer, int damageType, char, int), ret 0x10
+const DWORD FN_AIOnKilled = scc::VA(0x004C217D, 0x004C257A);   // void __thiscall(pawn, killer, int damageType, char, int), ret 0x10
 constexpr DWORD SLOT_IsNonLethal = 0x730;
-constexpr DWORD FN_IsNonLethal = 0x004B4A46;  // int __thiscall(pawn), ret
+const DWORD FN_IsNonLethal = scc::VA(0x004B4A46, 0x004B4E3C);  // int __thiscall(pawn), ret
 constexpr DWORD SLOT_SelTick = 0x60;
-constexpr DWORD FN_SelTick = 0x00765EF0;      // int __thiscall(selector, int), ret 4
+const DWORD FN_SelTick = scc::VA(0x00765EF0, 0x0076623D);      // int __thiscall(selector, int), ret 4
 constexpr DWORD SLOT_SelAction = 0x84;
-constexpr DWORD FN_SelAction = 0x00765FEC;    // void __thiscall(selector, int eActionType), ret 4
+const DWORD FN_SelAction = scc::VA(0x00765FEC, 0x00766339);    // void __thiscall(selector, int eActionType), ret 4
 constexpr DWORD SEL_Controller = 0x44;         // set by selector init (vfunc +0x5C)
-constexpr DWORD FN_GetEngine = 0x00792C63;     // UGameEngine* __cdecl()
-constexpr DWORD FN_LocalController = 0x00796F8A;  // APlayerController* __thiscall(engine)
+const DWORD FN_GetEngine = scc::VA(0x00792C63, 0x00792ECC);     // UGameEngine* __cdecl()
+const DWORD FN_LocalController = scc::VA(0x00796F8A, 0x00797210);  // APlayerController* __thiscall(engine)
 constexpr DWORD ENG_Flags = 0x1FC;             // bit 0x100: split screen
 constexpr DWORD ENG_Viewport2 = 0x210;         // split screen: player 2's viewport (+0x30 its controller)
 constexpr DWORD VP_Controller = 0x30;
@@ -102,7 +107,7 @@ constexpr int ACT_PressB = 7;
 constexpr int ACT_HoldB = 8;
 constexpr int ACT_ReleaseB = 0x1F;
 
-constexpr DWORD G_NetSession = 0x0142DFC4;     // != 0: networked lockstep session
+const DWORD G_NetSession = scc::VA(0x0142DFC4, 0x0142F084);     // != 0: networked lockstep session
 constexpr DWORD AIM_LevelInfo = 0x130;         // AIManager (0x5817C7) -> LevelInfo
 constexpr DWORD LI_TimeSeconds = 0x688;        // float, the level's game time
 
@@ -114,8 +119,8 @@ constexpr DWORD PAWN_Bools680 = 0x680;         // EPawn bool dword: bit 0x20000 
 constexpr DWORD BIT_IsFriendly = 0x20000;
 
 // Noise
-constexpr DWORD FN_Broadcast = 0x00586161;     // void __cdecl(event*, int, int, int): send an AI event to every guard
-constexpr DWORD FN_GetAIManager = 0x005817C7;  // AEAIManager* __cdecl()
+const DWORD FN_Broadcast = scc::VA(0x00586161, 0x00586684);     // void __cdecl(event*, int, int, int): send an AI event to every guard
+const DWORD FN_GetAIManager = scc::VA(0x005817C7, 0x00581D3F);  // AEAIManager* __cdecl()
 constexpr DWORD AIM_Diversions = 0x5AC;        // row array (0x38 bytes per row, index class*256 + event)
 constexpr DWORD AIM_DiversionCount = 0x5B0;
 constexpr DWORD ROW_Size = 0x38;
@@ -126,27 +131,27 @@ struct NoiseSite {
     const char* what;
 };
 const NoiseSite kNoiseSites[] = {
-    {0x00755A50, "grab (HEAR_STEALTH_GRAB)"},
-    {0x0075C092, "takedown (HEAR_H2H_DEATH / HUMAN_SHIELD_DEATH)"},
-    {0x007595B5, "melee kill (HEAR_H2H_DEATH)"},
-    {0x007537EB, "takedown (HEAR_H2H_DEATH)"},
-    {0x00705119, "death from above (HEAR_H2H_DEATH)"},
-    {0x00702446, "struggle (HEAR_NPC_STRUGGLING)"},
-    {0x004C09E3, "body fall (HEAR_BODY_FALL)"},
+    {scc::VA(0x00755A50, 0x00755DDA), "grab (HEAR_STEALTH_GRAB)"},
+    {scc::VA(0x0075C092, 0x0075C3EC), "takedown (HEAR_H2H_DEATH / HUMAN_SHIELD_DEATH)"},
+    {scc::VA(0x007595B5, 0x0075990A), "melee kill (HEAR_H2H_DEATH)"},
+    {scc::VA(0x007537EB, 0x00753B65), "takedown (HEAR_H2H_DEATH)"},
+    {scc::VA(0x00705119, 0x0070547A), "death from above (HEAR_H2H_DEATH)"},
+    {scc::VA(0x00702446, 0x007027CE), "struggle (HEAR_NPC_STRUGGLING)"},
+    {scc::VA(0x004C09E3, 0x004C0DE0), "body fall (HEAR_BODY_FALL)"},
 };
 constexpr int EV_H2HDeath = 0x82, EV_ShieldDeath = 0x51, EV_Grab = 0xDF, EV_Struggling = 0x2A, EV_BodyFall = 0xE4;
 
 // Death rattle (NoDeathRattle): bark manager Request, int __thiscall(mgr, pawn, FString key by value,
 // int x5), ret 0x24; the callee frees the key. A dead pawn may only say ONO_DIE / ONO_DIE_ST (0x6C204F).
-constexpr DWORD VT_BarkManager = 0x01063F54;   // UEAIBarkManager
+const DWORD VT_BarkManager = scc::VA(0x01063F54, 0x01063FBC);   // UEAIBarkManager
 constexpr DWORD SLOT_BarkRequest = 0x5C;
-constexpr DWORD FN_BarkRequest = 0x006C1D67;
-constexpr DWORD FN_FStringFree = 0x0040C431;   // void __thiscall(FString*)
+const DWORD FN_BarkRequest = scc::VA(0x006C1D67, 0x006C211C);
+const DWORD FN_FStringFree = scc::VA(0x0040C431, 0x0040CB0B);   // void __thiscall(FString*)
 constexpr DWORD PAWN_VSLOT_BarkFailed = 0x650; // void __thiscall(pawn, FString*, int, int, int)
 
 // Move graph (SegregateAnimations)
-constexpr DWORD SITE_MoveMgrOpen = 0x007C722F;  // mov ecx,[GFileManager]; push eax; call [esi+10h]
-constexpr DWORD G_FileManager = 0x01265EE4;
+const DWORD SITE_MoveMgrOpen = scc::VA(0x007C722F, 0x007C76E6);  // mov ecx,[GFileManager]; push eax; call [esi+10h]
+const DWORD G_FileManager = scc::VA(0x01265EE4, 0x01266F84);
 constexpr DWORD MOVEMGR_Size = 4977011;         // animations/movemgr.bin in Conviction.umd
 constexpr DWORD AR_Serialize = 0x08;            // FArchive vtable: Serialize(void*, int)
 constexpr DWORD AR_Tell = 0x34;
@@ -166,54 +171,65 @@ struct CallSite {
     const char* what;
 };
 const CallSite kSites[] = {
-    {0x00755AD7, Site::Prompt, "takedown prompt"},
-    {0x0070458D, Site::Prompt, "death-from-above prompt"},
-    {0x0073F2F7, Site::Prompt, "ledge prompt"},
-    {0x007566E7, Site::Commit, "takedown start"},
-    {0x0075BC0F, Site::Commit, "standing takedown animation"},
-    {0x00703F42, Site::Commit, "death-from-above animation"},
+    {scc::VA(0x00755AD7, 0x00755E61), Site::Prompt, "takedown prompt"},
+    {scc::VA(0x0070458D, 0x007048EE), Site::Prompt, "death-from-above prompt"},
+    {scc::VA(0x0073F2F7, 0x0073F62C), Site::Prompt, "ledge prompt"},
+    {scc::VA(0x007566E7, 0x00756A71), Site::Commit, "takedown start"},
+    {scc::VA(0x0075BC0F, 0x0075BF69), Site::Commit, "standing takedown animation"},
+    {scc::VA(0x00703F42, 0x007042A3), Site::Commit, "death-from-above animation"},
 };
 
+// hex: the retail 1.04 bytes; ubiHex: the Ubisoft Connect bytes where they differ (a call's rel32, a
+// global's or a string's address), null = the same bytes.
 struct Sig {
     DWORD va;
     const char* hex;
     const char* what;
+    const char* ubiHex;
 };
+const char* SigHex(const Sig& s) {
+    return scc::GameBuild() == scc::BUILD_UBI2015 && s.ubiHex ? s.ubiHex : s.hex;
+}
 
 const Sig kSigs[] = {
     {FN_AIOnKilled, "55 8B EC 53 8B D9 8D 83 24 0C 00 00 83 38 00 56", "AEAIPawn::OnKilled"},
-    {0x0055B6C8, "55 8B EC 83 EC 24 53 56 57 8B F1 8B 86 30 01 00", "AEPawn::Died"},
-    {0x0055B7D3, "F6 86 A0 06 00 00 04 0F 85 9D 00 00 00 F7 86 80 06 00 00 00 00 02 00", "Died: bDieUnconscious test"},
-    {0x004C2267, "F6 83 A0 06 00 00 04 75 12 F7 83 80 06 00 00 00 00 02 00 74 0D 83 7D 0C 02", "OnKilled: co-op spawner event test"},
-    {0x0055B52E, "FF 92 24 06 00 00", "TakeDamage -> OnKilled"},
+    {scc::VA(0x0055B6C8, 0x0055BD94), "55 8B EC 83 EC 24 53 56 57 8B F1 8B 86 30 01 00", "AEPawn::Died"},
+    {scc::VA(0x0055B7D3, 0x0055BE9F), "F6 86 A0 06 00 00 04 0F 85 9D 00 00 00 F7 86 80 06 00 00 00 00 02 00", "Died: bDieUnconscious test"},
+    {scc::VA(0x004C2267, 0x004C2664), "F6 83 A0 06 00 00 04 75 12 F7 83 80 06 00 00 00 00 02 00 74 0D 83 7D 0C 02", "OnKilled: co-op spawner event test"},
+    {scc::VA(0x0055B52E, 0x0055BBFA), "FF 92 24 06 00 00", "TakeDamage -> OnKilled"},
     {FN_IsNonLethal, "33 C0 40 39 81 50 0A 00 00 74 16 39 81 64 0A 00 00 74 0E F7 81 58 0A 00 00 00 00 00 40 75 02 33 C0 C3",
      "AEAIPawn::IsNonLethalTarget"},
-    {FN_SelTick, "53 33 DB 43 84 1D A0 8C 42 01 56 8B F1 75 17", "UPlayerActionSelector tick"},
+    {FN_SelTick, "53 33 DB 43 84 1D A0 8C 42 01 56 8B F1 75 17", "UPlayerActionSelector tick",
+     "53 33 DB 43 84 1D 60 9D 42 01 56 8B F1 75 17"},
     {FN_SelAction, "56 57 8B 7C 24 0C 57 8B F1 E8 49 FB FF FF 8B CE", "UPlayerActionSelector::OnAction"},
-    {0x00765143, "56 57 8B 7C 24 0C 8B F1 8B CF 89 7E 44", "UPlayerActionSelector init"},
-    {FN_GetEngine, "83 3D 78 21 3A 01 00 75 09 A1 70 23 3A 01", "GetEngine"},
+    {scc::VA(0x00765143, 0x00765490), "56 57 8B 7C 24 0C 8B F1 8B CF 89 7E 44", "UPlayerActionSelector init"},
+    {FN_GetEngine, "83 3D 78 21 3A 01 00 75 09 A1 70 23 3A 01", "GetEngine", "83 3D 38 32 3A 01 00 75 09 A1 2C 34 3A 01"},
     {FN_LocalController, "8B 81 9C 01 00 00 56 33 F6 3B C6 75", "GetLocalController"},
-    {0x0075BC09, "FF 90 30 07 00 00 85 C0 74 04 6A 02 EB 01 55 6A 57", "StealthKill: HitType = NonLethal"},
-    {0x00703F3C, "FF 90 30 07 00 00 85 C0", "DFA: non-lethal test"},
-    {0x007566E1, "FF 90 30 07 00 00 85 C0", "PrepareAttack: non-lethal test"},
-    {0x00755AD1, "FF 90 30 07 00 00 85 C0", "PrepareAttack prompt"},
-    {0x00704587, "FF 90 30 07 00 00", "DFA prompt"},
-    {0x0073F2F1, "FF 90 30 07 00 00", "ledge prompt"},
+    {scc::VA(0x0075BC09, 0x0075BF63), "FF 90 30 07 00 00 85 C0 74 04 6A 02 EB 01 55 6A 57", "StealthKill: HitType = NonLethal"},
+    {scc::VA(0x00703F3C, 0x0070429D), "FF 90 30 07 00 00 85 C0", "DFA: non-lethal test"},
+    {scc::VA(0x007566E1, 0x00756A6B), "FF 90 30 07 00 00 85 C0", "PrepareAttack: non-lethal test"},
+    {scc::VA(0x00755AD1, 0x00755E5B), "FF 90 30 07 00 00 85 C0", "PrepareAttack prompt"},
+    {scc::VA(0x00704587, 0x007048E8), "FF 90 30 07 00 00", "DFA prompt"},
+    {scc::VA(0x0073F2F1, 0x0073F626), "FF 90 30 07 00 00", "ledge prompt"},
 };
 
 const Sig kNoiseSigs[] = {
-    {FN_Broadcast, "55 8B EC 83 EC 58 53 57 E8 59 B6 FF FF 8B D8 33", "AI event broadcast"},
-    {FN_GetAIManager, "E8 69 0F 01 00 85 C0 74 07 8B 80 B8 11 00 00 C3", "AIManager accessor"},
+    {FN_Broadcast, "55 8B EC 83 EC 58 53 57 E8 59 B6 FF FF 8B D8 33", "AI event broadcast",
+     "55 8B EC 83 EC 58 53 57 E8 AE B6 FF FF 8B D8 33"},
+    {FN_GetAIManager, "E8 69 0F 01 00 85 C0 74 07 8B 80 B8 11 00 00 C3", "AIManager accessor",
+     "E8 65 0F 01 00 85 C0 74 07 8B 80 B8 11 00 00 C3"},
 };
 
-const Sig kGraphSig = {SITE_MoveMgrOpen, "8B 0D E4 5E 26 01 50 FF 56 10", "MoveMgr.bin CreateFileReader call"};
+const Sig kGraphSig = {SITE_MoveMgrOpen, "8B 0D E4 5E 26 01 50 FF 56 10", "MoveMgr.bin CreateFileReader call",
+                       "8B 0D 84 6F 26 01 50 FF 56 10"};
 
 const Sig kRattleSigs[] = {
     {FN_BarkRequest, "55 8B EC 83 EC 54 53 56 8B 75 08 85 F6 57 8B F9 0F 84 10 01 00 00", "BarkManager::Request"},
     {FN_FStringFree, "56 8B F1 33 C0 39 46 08 89 46 04", "FString free"},
-    // Request: a dead pawn's key must be ONO_DIE (0x1001DB8) or ONO_DIE_ST (0x1001DAC)
-    {0x006C2061, "68 B8 1D 00 01 8D 4D 0C E8 9D B5 D4 FF 85 C0 0F 85 5D 01 00 00 68 AC 1D 00 01", "Request: dead pawn keys"},
-    {0x004C2717, "53 56 57 8B F9 8B 8F 08 0C 00 00 85 C9", "death bark"},
+    // Request: a dead pawn's key must be ONO_DIE (retail 0x1001DB8) or ONO_DIE_ST (retail 0x1001DAC)
+    {scc::VA(0x006C2061, 0x006C2416), "68 B8 1D 00 01 8D 4D 0C E8 9D B5 D4 FF 85 C0 0F 85 5D 01 00 00 68 AC 1D 00 01", "Request: dead pawn keys",
+     "68 F0 1D 00 01 8D 4D 0C E8 6D AC D4 FF 85 C0 0F 85 5D 01 00 00 68 E4 1D 00 01"},
+    {scc::VA(0x004C2717, 0x004C2B14), "53 56 57 8B F9 8B 8F 08 0C 00 00 85 C9", "death bark"},
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -991,7 +1007,7 @@ void InstallNoise() {
     if (g_cfg.knockoutNoise == 100 || g_noiseTried) return;
     g_noiseTried = true;
     for (const Sig& s : kNoiseSigs) {
-        if (!CheckBytes(s.va, s.hex)) {
+        if (!CheckBytes(s.va, SigHex(s))) {
             Log("Signature mismatch at %08lX (%s); KnockoutNoise disabled", s.va, s.what);
             return;
         }
@@ -1021,7 +1037,7 @@ void InstallRattle() {
     if (!g_cfg.noDeathRattle || g_rattleTried) return;
     g_rattleTried = true;
     for (const Sig& s : kRattleSigs) {
-        if (!CheckBytes(s.va, s.hex)) {
+        if (!CheckBytes(s.va, SigHex(s))) {
             Log("Signature mismatch at %08lX (%s); NoDeathRattle disabled", s.va, s.what);
             return;
         }
@@ -1052,7 +1068,7 @@ void InstallRattle() {
 // "push eax; call Hook_MoveMgrOpen; nop x4" (same stack: path, flags, error, bufferSize).
 void InstallSegregate() {
     if (!g_cfg.segregate) return;
-    if (!CheckBytes(kGraphSig.va, kGraphSig.hex)) {
+    if (!CheckBytes(kGraphSig.va, SigHex(kGraphSig))) {
         Log("Signature mismatch at %08lX (%s); SegregateAnimations disabled", kGraphSig.va, kGraphSig.what);
         return;
     }
@@ -1064,7 +1080,28 @@ void InstallSegregate() {
         Log("SegregateAnimations: MoveMgr.bin load hooked (%d clip ranges to rewrite)", (int)_countof(kSegregate));
 }
 
+// scc::InstallLevelGen() only knows the retail site. Same hook on either build: LoadMap's call
+// 0x7A186A -> 0x795364 (retail) / 0x7A1D92 -> 0x7955A6 (Ubisoft Connect), same shared counter and stub.
+bool InstallLevelGenAnyBuild() {
+    if (scc::GameBuild() == scc::BUILD_RETAIL) return scc::InstallLevelGen();
+    DWORD site = scc::VA(0x007A186A, 0x007A1D92), orig = scc::VA(0x00795364, 0x007955A6);
+    scc::LevelShared* s = scc::LevelBlock();
+    if (!s || !site) return false;
+    if (s->hooked) return true;
+    scc::PatchLock lock;
+    if (s->hooked) return true;
+    int r = scc::ChainCall5(site, orig, reinterpret_cast<void*>(&scc::LevelLoadStub), &scc::g_levelNext);
+    if (r > 0) s->hooked = 1;
+    return r > 0;
+}
+
 bool Install() {
+    int build = scc::GameBuild();
+    Log("Game build: %s", scc::BuildName(build));
+    if (build == scc::BUILD_UNKNOWN) {
+        Log("Not available on this build");
+        return false;
+    }
     if (GetModuleHandleA(nullptr) != reinterpret_cast<HMODULE>(0x400000)) {
         Log("Unexpected image base; disabled");
         return false;
@@ -1079,7 +1116,7 @@ bool Install() {
     };
     bool ok = true;
     for (const Sig& s : kSigs) {
-        if (!CheckBytes(s.va, s.hex)) {
+        if (!CheckBytes(s.va, SigHex(s))) {
             Log("Signature mismatch at %08lX (%s)", s.va, s.what);
             ok = false;
         }
@@ -1145,8 +1182,8 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
         return TRUE;
     }
     g_installed = true;
-    scc::InstallLevelGen();
-    g_levelTimeOk = CheckBytes(kNoiseSigs[1].va, kNoiseSigs[1].hex);
+    InstallLevelGenAnyBuild();
+    g_levelTimeOk = CheckBytes(kNoiseSigs[1].va, SigHex(kNoiseSigs[1]));
     if (!g_levelTimeOk) Log("AIManager accessor not found; knockout lists age by the PC clock");
     Log("Hooks installed");
     InstallNoise();

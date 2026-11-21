@@ -1,0 +1,522 @@
+# ConvictionNonLethal: the INI's ;@ text in every language the mod manager offers. UTF-8.
+# One group per English text (en=...), then each language. check-ini lists what is missing.
+
+en=KNOCKOUTS
+fr=ASSOMMER
+it=STORDIMENTI
+de=BETÄUBUNGEN
+es=NOQUEOS
+nb=KNOCKOUT
+nl=BEWUSTELOOS SLAAN
+sv=ICKE-DÖDLIGT
+da=KNOCKOUTS
+ru=ОГЛУШЕНИЕ
+uk=ОГЛУШЕННЯ
+zh=击晕
+
+en=Knock guards out instead of killing them.
+fr=Assommez les gardes au lieu de les tuer.
+it=Stordisci le guardie invece di ucciderle.
+de=Wachen betäuben, statt sie zu töten.
+es=Deja inconscientes a los guardias en vez de matarlos.
+nb=Slå ut vakter i stedet for å drepe dem.
+nl=Sla bewakers bewusteloos in plaats van ze te doden.
+sv=Slå ut vakter i stället för att döda dem.
+da=Slå vagter bevidstløse i stedet for at dræbe dem.
+ru=Оглушайте охранников вместо убийства.
+uk=Оглушуйте охоронців, а не вбивайте.
+zh=击晕守卫，而不是杀死他们。
+
+en=MODE
+fr=MODE
+it=MODALITÀ
+de=MODUS
+es=MODO
+nb=MODUS
+nl=MODUS
+sv=LÄGE
+da=TILSTAND
+ru=РЕЖИМ
+uk=РЕЖИМ
+zh=模式
+
+en=HOLD KEY
+fr=TOUCHE MAINTENUE
+it=TIENI PREMUTO
+de=TASTE HALTEN
+es=MANTENER TECLA
+nb=HOLD TAST
+nl=TOETS INHOUDEN
+sv=HÅLL TANGENT
+da=HOLD TAST
+ru=УДЕРЖАНИЕ
+uk=УТРИМАННЯ
+zh=按住键
+
+en=TOGGLE KEY
+fr=TOUCHE BASCULE
+it=ATTIVA/DISATTIVA
+de=AN/AUS-TASTE
+es=ALTERNAR TECLA
+nb=BYTT MED TAST
+nl=SCHAKELTOETS
+sv=VÄXLA TANGENT
+da=SKIFTETAST
+ru=ПЕРЕКЛЮЧЕНИЕ
+uk=ПЕРЕМИКАННЯ
+zh=切换键
+
+en=ALWAYS
+fr=TOUJOURS
+it=SEMPRE
+de=IMMER
+es=SIEMPRE
+nb=ALLTID
+nl=ALTIJD
+sv=ALLTID
+da=ALTID
+ru=ВСЕГДА
+uk=ЗАВЖДИ
+zh=始终
+
+en=HOLD KEY: press the key to knock out. TOGGLE: key switches it. ALWAYS: never kill. Co-op: only ALWAYS.
+fr=TOUCHE MAINTENUE : appuyez sur la touche pour assommer. BASCULE : la touche active ou coupe le mode. TOUJOURS : ne jamais tuer. Coop : TOUJOURS uniquement.
+it=TIENI PREMUTO: premi il tasto per stordire. ATTIVA/DISATTIVA: il tasto lo commuta. SEMPRE: non uccidi mai. Co-op: solo SEMPRE.
+de=TASTE HALTEN: Taste drücken zum Betäuben. AN/AUS: Taste schaltet um. IMMER: nie töten. Koop: nur IMMER.
+es=MANTENER TECLA: pulsa la tecla para noquear. ALTERNAR: la tecla lo activa o desactiva. SIEMPRE: nunca matas. Cooperativo: solo SIEMPRE.
+nb=HOLD TAST: trykk tasten for å slå ut. BYTT: tasten slår det av og på. ALLTID: aldri drep. Co-op: bare ALLTID.
+nl=TOETS INHOUDEN: druk op de toets om bewusteloos te slaan. SCHAKELTOETS: toets zet het aan/uit. ALTIJD: nooit doden. Coöp: alleen ALTIJD.
+sv=HÅLL TANGENT: tryck på tangenten för att slå ut. VÄXLA: tangenten slår om. ALLTID: döda aldrig. Co-op: bara ALLTID.
+da=HOLD TAST: tryk på tasten for at slå bevidstløs. SKIFTETAST: tasten slår det til og fra. ALTID: dræb aldrig. Co-op: kun ALTID.
+ru=УДЕРЖАНИЕ: нажмите клавишу, чтобы оглушить. ПЕРЕКЛЮЧЕНИЕ: клавиша включает и выключает режим. ВСЕГДА: без убийств. В кооперативе только ВСЕГДА.
+uk=УТРИМАННЯ: натисніть клавішу, щоб оглушити. ПЕРЕМИКАННЯ: клавіша вмикає й вимикає режим. ЗАВЖДИ: без убивств. У кооперативі лише ЗАВЖДИ.
+zh=按住键：按下按键即可击晕。切换：按键开关此功能。始终：永不击杀。合作：仅限“始终”。
+
+en=KNOCKOUT KEY
+fr=TOUCHE ASSOMMER
+it=TASTO STORDIMENTO
+de=BETÄUBUNGSTASTE
+es=TECLA DE NOQUEO
+nb=KNOCKOUT-TAST
+nl=TOETS BEWUSTELOOS
+sv=TANGENT: SLÅ UT
+da=KNOCKOUT-TAST
+ru=КЛАВИША ОГЛУШЕНИЯ
+uk=КЛАВІША ОГЛУШЕННЯ
+zh=击晕键
+
+en=Press near a guard to knock him out instead of killing.
+fr=Appuyez près d'un garde pour l'assommer au lieu de le tuer.
+it=Premi vicino a una guardia per stordirla invece di ucciderla.
+de=In der Nähe einer Wache drücken, um sie zu betäuben statt zu töten.
+es=Púlsala cerca de un guardia para noquearlo en vez de matarlo.
+nb=Trykk nær en vakt for å slå ham ut i stedet for å drepe.
+nl=Druk bij een bewaker om hem bewusteloos te slaan in plaats van te doden.
+sv=Tryck nära en vakt för att slå ut honom i stället för att döda.
+da=Tryk nær en vagt for at slå ham bevidstløs i stedet for at dræbe.
+ru=Нажмите рядом с охранником, чтобы оглушить, а не убить его.
+uk=Натисніть біля охоронця, щоб оглушити, а не вбити.
+zh=靠近守卫时按下，将其击晕而非杀死。
+
+en=GAMEPAD BUTTON
+fr=BOUTON MANETTE
+it=PULSANTE CONTROLLER
+de=GAMEPAD-TASTE
+es=BOTÓN DEL MANDO
+nb=HÅNDKONTROLLKNAPP
+nl=CONTROLLERKNOP
+sv=HANDKONTROLLKNAPP
+da=CONTROLLERKNAP
+ru=КНОПКА ГЕЙМПАДА
+uk=КНОПКА ГЕЙМПАДА
+zh=手柄按键
+
+en=NONE
+fr=AUCUN
+it=NESSUNO
+de=KEINE
+es=NINGUNO
+nb=INGEN
+nl=GEEN
+sv=INGEN
+da=INGEN
+ru=НЕТ
+uk=НЕМАЄ
+zh=无
+
+en=A
+fr=A
+it=A
+de=A
+es=A
+nb=A
+nl=A
+sv=A
+da=A
+ru=A
+uk=A
+zh=A
+
+en=B
+fr=B
+it=B
+de=B
+es=B
+nb=B
+nl=B
+sv=B
+da=B
+ru=B
+uk=B
+zh=B
+
+en=X
+fr=X
+it=X
+de=X
+es=X
+nb=X
+nl=X
+sv=X
+da=X
+ru=X
+uk=X
+zh=X
+
+en=Y
+fr=Y
+it=Y
+de=Y
+es=Y
+nb=Y
+nl=Y
+sv=Y
+da=Y
+ru=Y
+uk=Y
+zh=Y
+
+en=LB
+fr=LB
+it=LB
+de=LB
+es=LB
+nb=LB
+nl=LB
+sv=LB
+da=LB
+ru=LB
+uk=LB
+zh=LB
+
+en=RB
+fr=RB
+it=RB
+de=RB
+es=RB
+nb=RB
+nl=RB
+sv=RB
+da=RB
+ru=RB
+uk=RB
+zh=RB
+
+en=LEFT STICK CLICK
+fr=CLIC STICK GAUCHE
+it=CLIC LEVETTA SINISTRA
+de=LINKEN STICK DRÜCKEN
+es=PULSAR STICK IZQUIERDO
+nb=TRYKK VENSTRE STIKKE
+nl=LINKERSTICK INDRUKKEN
+sv=TRYCK VÄNSTER SPAK
+da=TRYK PÅ VENSTRE STIK
+ru=НАЖАТИЕ ЛЕВОГО СТИКА
+uk=НАТИСКАННЯ ЛІВОГО СТІКА
+zh=按下左摇杆
+
+en=RIGHT STICK CLICK
+fr=CLIC STICK DROIT
+it=CLIC LEVETTA DESTRA
+de=RECHTEN STICK DRÜCKEN
+es=PULSAR STICK DERECHO
+nb=TRYKK HØYRE STIKKE
+nl=RECHTERSTICK INDRUKKEN
+sv=TRYCK HÖGER SPAK
+da=TRYK PÅ HØJRE STIK
+ru=НАЖАТИЕ ПРАВОГО СТИКА
+uk=НАТИСКАННЯ ПРАВОГО СТІКА
+zh=按下右摇杆
+
+en=BACK
+fr=BACK
+it=BACK
+de=BACK
+es=BACK
+nb=BACK
+nl=BACK
+sv=BACK
+da=BACK
+ru=BACK
+uk=BACK
+zh=BACK
+
+en=START
+fr=START
+it=START
+de=START
+es=START
+nb=START
+nl=START
+sv=START
+da=START
+ru=START
+uk=START
+zh=START
+
+en=D-PAD UP
+fr=CROIX HAUT
+it=D-PAD SU
+de=STEUERKREUZ OBEN
+es=CRUCETA ARRIBA
+nb=D-PAD OPP
+nl=D-PAD OMHOOG
+sv=STYRKORS UPP
+da=D-PAD OP
+ru=КРЕСТОВИНА ВВЕРХ
+uk=ХРЕСТОВИНА ВГОРУ
+zh=十字键上
+
+en=D-PAD DOWN
+fr=CROIX BAS
+it=D-PAD GIÙ
+de=STEUERKREUZ UNTEN
+es=CRUCETA ABAJO
+nb=D-PAD NED
+nl=D-PAD OMLAAG
+sv=STYRKORS NER
+da=D-PAD NED
+ru=КРЕСТОВИНА ВНИЗ
+uk=ХРЕСТОВИНА ВНИЗ
+zh=十字键下
+
+en=D-PAD LEFT
+fr=CROIX GAUCHE
+it=D-PAD SINISTRA
+de=STEUERKREUZ LINKS
+es=CRUCETA IZQUIERDA
+nb=D-PAD VENSTRE
+nl=D-PAD LINKS
+sv=STYRKORS VÄNSTER
+da=D-PAD VENSTRE
+ru=КРЕСТОВИНА ВЛЕВО
+uk=ХРЕСТОВИНА ВЛІВО
+zh=十字键左
+
+en=D-PAD RIGHT
+fr=CROIX DROITE
+it=D-PAD DESTRA
+de=STEUERKREUZ RECHTS
+es=CRUCETA DERECHA
+nb=D-PAD HØYRE
+nl=D-PAD RECHTS
+sv=STYRKORS HÖGER
+da=D-PAD HØJRE
+ru=КРЕСТОВИНА ВПРАВО
+uk=ХРЕСТОВИНА ВПРАВО
+zh=十字键右
+
+en=Controller button that does the same.
+fr=Bouton de manette qui fait la même chose.
+it=Pulsante del controller con la stessa funzione.
+de=Controllertaste mit derselben Funktion.
+es=Botón del mando que hace lo mismo.
+nb=Knapp på håndkontrollen som gjør det samme.
+nl=Controllerknop die hetzelfde doet.
+sv=Knappen på handkontrollen som gör samma sak.
+da=Controllerknap, der gør det samme.
+ru=Кнопка геймпада с той же функцией.
+uk=Кнопка геймпада з тією самою дією.
+zh=具有相同功能的手柄按键。
+
+en=KNOCKOUT WINDOW
+fr=FENÊTRE POUR ASSOMMER
+it=FINESTRA STORDIMENTO
+de=BETÄUBUNGSFENSTER
+es=MARGEN DE NOQUEO
+nb=KNOCKOUT-VINDU
+nl=TIJDVENSTER BEWUSTELOOS
+sv=KNOCKOUTFÖNSTER
+da=KNOCKOUT-VINDUE
+ru=ОКНО ОГЛУШЕНИЯ
+uk=ВІКНО ОГЛУШЕННЯ
+zh=击晕时限
+
+en=How long after pressing the key a takedown still knocks out.
+fr=Délai après l'appui pendant lequel une neutralisation assomme encore.
+it=Per quanto tempo dopo la pressione del tasto un'eliminazione stordisce ancora.
+de=Wie lange nach dem Tastendruck eine Überwältigung noch betäubt.
+es=Tiempo tras pulsar la tecla durante el que un derribo sigue noqueando.
+nb=Hvor lenge etter tastetrykket en nedkjemping fortsatt slår ut.
+nl=Hoe lang na het indrukken van de toets een uitschakeling nog bewusteloos slaat.
+sv=Hur länge efter tangenttrycket en nedtagning fortfarande slår ut.
+da=Hvor længe efter tryk på tasten en nedkæmpning stadig slår bevidstløs.
+ru=Сколько времени после нажатия клавиши рукопашная атака еще оглушает.
+uk=Скільки часу після натискання клавіші рукопашна атака ще оглушує.
+zh=按键后多长时间内近身制服仍为击晕。
+
+en=KNOCK OUT IN OTHER TAKEDOWNS
+fr=AUTRES NEUTRALISATIONS AUSSI
+it=STORDISCI NELLE ALTRE ELIMINAZIONI
+de=BEI ANDEREN ÜBERWÄLTIGUNGEN BETÄUBEN
+es=NOQUEAR EN OTROS DERRIBOS
+nb=KNOCKOUT I ANDRE NEDKJEMPINGER
+nl=OOK BIJ ANDERE UITSCHAKELINGEN
+sv=SLÅ UT VID ANDRA NEDTAGNINGAR
+da=KNOCKOUT VED ANDRE NEDKÆMPNINGER
+ru=ОГЛУШЕНИЕ В ДРУГИХ АТАКАХ
+uk=ОГЛУШЕННЯ В ІНШИХ АТАКАХ
+zh=其他制服也击晕
+
+en=Ledge, door and shield takedowns knock out too.
+fr=Les neutralisations depuis un rebord, par une porte ou avec un bouclier humain assomment aussi.
+it=Anche le eliminazioni da sporgenza, porta e scudo umano stordiscono.
+de=Überwältigungen an Kanten, an Türen und mit Schild betäuben ebenfalls.
+es=Los derribos desde cornisas, puertas y con escudo humano también noquean.
+nb=Nedkjempinger fra kant, dør og skjold slår også ut.
+nl=Uitschakelingen vanaf richels, bij deuren en met menselijk schild slaan ook bewusteloos.
+sv=Nedtagningar från kanter, vid dörrar och med sköld slår också ut.
+da=Nedkæmpninger fra kanter, ved døre og med menneskeskjold slår også bevidstløs.
+ru=Атаки с уступа, через дверь и с живым щитом тоже оглушают.
+uk=Атаки з уступу, через двері та з живим щитом теж оглушують.
+zh=边缘、门边和人盾制服同样击晕。
+
+en=KNOCK OUT CIVILIANS
+fr=ASSOMMER LES CIVILS
+it=STORDISCI I CIVILI
+de=ZIVILISTEN BETÄUBEN
+es=NOQUEAR CIVILES
+nb=SLÅ UT SIVILE
+nl=BURGERS BEWUSTELOOS SLAAN
+sv=SLÅ UT CIVILA
+da=SLÅ CIVILE BEVIDSTLØSE
+ru=ОГЛУШАТЬ МИРНЫХ
+uk=ОГЛУШАТИ ЦИВІЛЬНИХ
+zh=击晕平民
+
+en=Civilians are knocked out too, not killed.
+fr=Les civils sont aussi assommés, pas tués.
+it=Anche i civili vengono storditi, non uccisi.
+de=Auch Zivilisten werden betäubt statt getötet.
+es=Los civiles también quedan inconscientes en vez de morir.
+nb=Sivile blir også slått ut, ikke drept.
+nl=Ook burgers worden bewusteloos geslagen, niet gedood.
+sv=Civila slås också ut, de dödas inte.
+da=Civile slås også bevidstløse i stedet for at blive dræbt.
+ru=Мирные жители тоже оглушаются, а не гибнут.
+uk=Цивільних теж оглушують, а не вбивають.
+zh=平民同样被击晕而非杀死。
+
+en=KNOCKOUT NOISE
+fr=BRUIT EN ASSOMMANT
+it=RUMORE STORDIMENTO
+de=BETÄUBUNGSLÄRM
+es=RUIDO DEL NOQUEO
+nb=KNOCKOUT-STØY
+nl=GELUID BEWUSTELOOS SLAAN
+sv=KNOCKOUTLJUD
+da=KNOCKOUT-STØJ
+ru=ШУМ ОГЛУШЕНИЯ
+uk=ШУМ ОГЛУШЕННЯ
+zh=击晕噪音
+
+en=How far guards hear a knockout. 100 = normal.
+fr=Distance à laquelle les gardes entendent un garde se faire assommer. 100 = normal.
+it=Fino a che distanza le guardie sentono uno stordimento. 100 = normale.
+de=Wie weit Wachen eine Betäubung hören. 100 = normal.
+es=Distancia a la que los guardias oyen un noqueo. 100 = normal.
+nb=Hvor langt vakter hører en knockout. 100 = normalt.
+nl=Hoe ver bewakers het bewusteloos slaan horen. 100 = normaal.
+sv=Hur långt bort vakter hör en knockout. 100 = normalt.
+da=Hvor langt vagter kan høre en knockout. 100 = normal.
+ru=Как далеко охрана слышит оглушение. 100 = обычно.
+uk=Як далеко охоронці чують оглушення. 100 = типово.
+zh=守卫能听到击晕的距离。100 = 正常。
+
+en=KNOCKOUT ANIMATIONS ONLY
+fr=ANIMATIONS NON LÉTALES SEULES
+it=SOLO ANIMAZIONI DI STORDIMENTO
+de=NUR BETÄUBUNGSANIMATIONEN
+es=SOLO ANIMACIONES DE NOQUEO
+nb=BARE KNOCKOUT-ANIMASJONER
+nl=ALLEEN NIET-DODELIJKE ANIMATIES
+sv=BARA KNOCKOUTANIMATIONER
+da=KUN KNOCKOUT-ANIMATIONER
+ru=ТОЛЬКО АНИМАЦИИ ОГЛУШЕНИЯ
+uk=ЛИШЕ АНІМАЦІЇ ОГЛУШЕННЯ
+zh=仅用击晕动画
+
+en=Knockouts never use a killing animation.
+fr=Assommer n'utilise jamais une animation de mise à mort.
+it=Gli stordimenti non usano mai un'animazione di uccisione.
+de=Betäubungen nutzen nie eine Tötungsanimation.
+es=Los noqueos nunca usan una animación de muerte.
+nb=Knockouter bruker aldri en drapsanimasjon.
+nl=Bewusteloos slaan gebruikt nooit een dodelijke animatie.
+sv=Knockouter använder aldrig en dödande animation.
+da=Knockouts bruger aldrig en drabsanimation.
+ru=При оглушении никогда не используется анимация убийства.
+uk=Оглушення ніколи не використовує анімацію вбивства.
+zh=击晕时绝不使用击杀动画。
+
+en=NO DEATH GROAN
+fr=SANS RÂLE D'AGONIE
+it=SENZA RANTOLO
+de=KEIN TODESSTÖHNEN
+es=SIN GEMIDO DE MUERTE
+nb=INGEN DØDSSTØNN
+nl=GEEN DOODSREUTEL
+sv=INGET DÖDSSTÖN
+da=INTET DØDSSTØN
+ru=БЕЗ ПРЕДСМЕРТНОГО СТОНА
+uk=БЕЗ СМЕРТНОГО СТОГОНУ
+zh=无临死呻吟
+
+en=Knocked-out guards don't make a dying sound.
+fr=Les gardes assommés ne poussent pas de râle d'agonie.
+it=Le guardie stordite non emettono suoni di morte.
+de=Betäubte Wachen geben keinen Sterbelaut von sich.
+es=Los guardias noqueados no emiten sonido de muerte.
+nb=Utslåtte vakter lager ingen dødslyd.
+nl=Bewusteloze bewakers maken geen stervensgeluid.
+sv=Utslagna vakter ger inget dödsljud ifrån sig.
+da=Bevidstløse vagter laver ingen dødslyd.
+ru=Оглушенные охранники не издают предсмертных звуков.
+uk=Оглушені охоронці не видають передсмертних звуків.
+zh=被击晕的守卫不发出临死声音。
+
+en=TOGGLE BEEP
+fr=BIP DE BASCULE
+it=BIP AL CAMBIO
+de=AN/AUS-PIEPTON
+es=PITIDO AL ALTERNAR
+nb=PIP VED BYTTE
+nl=PIEP BIJ SCHAKELEN
+sv=PIP VID VÄXLING
+da=SKIFTEBIP
+ru=СИГНАЛ ПЕРЕКЛЮЧЕНИЯ
+uk=СИГНАЛ ПЕРЕМИКАННЯ
+zh=切换提示音
+
+en=Beeps when TOGGLE mode switches.
+fr=Émet un bip quand le mode BASCULE change.
+it=Emette un bip quando cambia la modalità ATTIVA/DISATTIVA.
+de=Piept, wenn der AN/AUS-Modus umschaltet.
+es=Pita cuando el modo ALTERNAR cambia.
+nb=Piper når BYTT-modus skifter.
+nl=Piept als de modus SCHAKELTOETS omschakelt.
+sv=Piper när VÄXLA-läget slår om.
+da=Bipper, når SKIFTETAST-tilstanden skifter.
+ru=Сигнал при смене состояния в режиме «ПЕРЕКЛЮЧЕНИЕ».
+uk=Сигнал, коли в режимі ПЕРЕМИКАННЯ змінюється стан.
+zh=“切换”模式开关时发出提示音。

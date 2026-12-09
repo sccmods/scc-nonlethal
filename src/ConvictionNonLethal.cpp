@@ -278,7 +278,7 @@ void LoadConfig() {
     if (_strnicmp(buf, "Toggle", 6) == 0) g_cfg.mode = Mode::Toggle;
     else if (_strnicmp(buf, "Always", 6) == 0) g_cfg.mode = Mode::Always;
     else g_cfg.mode = Mode::Key;
-    GetPrivateProfileStringA("MAIN", "Key", "V", buf, sizeof(buf), ini);
+    GetPrivateProfileStringA("MAIN", "Key", "B", buf, sizeof(buf), ini);
     // Older versions documented "0 = no key"; keep that meaning instead of the digit key 0.
     g_cfg.key = (strcmp(buf, "0") == 0) ? 0 : ParseKey(buf);
     GetPrivateProfileStringA("MAIN", "PadButton", "None", buf, sizeof(buf), ini);
